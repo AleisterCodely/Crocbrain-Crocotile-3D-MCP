@@ -12,7 +12,9 @@ from .workspace import DEFAULT_WRITE_MIB, Problem, Workspace, decode, encode, re
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Crocotile 3D MCP server over stdio")
+    parser = argparse.ArgumentParser(
+        description="Crocbrain serves Crocotile 3D tools over MCP stdio"
+    )
     parser.add_argument(
         "--workspace", required=True, type=Path, help="Existing dedicated asset directory"
     )

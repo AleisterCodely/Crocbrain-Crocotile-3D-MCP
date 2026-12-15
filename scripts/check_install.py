@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from importlib.metadata import version
+from importlib.metadata import distribution
 from pathlib import Path
 
 import anyio
@@ -29,6 +29,9 @@ async def smoke(work):
         raw = subprocess.check_output(args, cwd=work).decode("utf-8")
         return tomllib.loads(raw) if style == "toml" else json.loads(raw)
 
+    package = distribution("crocotile-mcp")
+    commands = {ep.name: ep.value for ep in package.entry_points if ep.group == "console_scripts"}
+    assert commands["crocbrain"] == commands["crocotile-mcp"] == "crocotile_mcp.__main__:main"
     entry = config("json", "--max-write-mib", "32")["mcpServers"]["crocotile"]
     assert entry == config("toml", "--max-write-mib", "32")["mcp_servers"]["crocotile"]
     assert (
@@ -39,7 +42,7 @@ async def smoke(work):
     async with stdio_client(StdioServerParameters(**entry, cwd=work)) as pipes:
         async with ClientSession(*pipes) as client:
             hello = await client.initialize()
-            assert hello.serverInfo.version == version("crocotile-mcp")
+            assert hello.serverInfo.version == package.version
 
             async def call(name, **args):
                 result = await client.call_tool(name, args)

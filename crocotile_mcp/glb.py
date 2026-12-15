@@ -6,6 +6,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from . import __version__
 from .motion import Timeline, rest
 from .native import instances, object_prefabs, png, quat
 from .render import triangles
@@ -20,7 +21,7 @@ def export(s, act, fps, unlit):
     doc = s.doc
     binary = bytearray()
     root = dict(
-        asset=dict(version="2.0", generator="crocotile-mcp"),
+        asset=dict(version="2.0", generator=f"Crocbrain {__version__}"),
         scene=0,
         scenes=[dict(nodes=[])],
         nodes=[],

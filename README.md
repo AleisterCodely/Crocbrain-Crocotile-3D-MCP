@@ -1,21 +1,23 @@
-# Crocotile 3D MCP
+# Crocbrain
 
-Build editable tile worlds and animated props from an MCP client. Give an agent a folder, a brief and a triangle budget. It can paint an atlas, build a scene, inspect its own renders, revise individual faces and deliver both a Crocotile project and an animated GLB.
+**An agent-agnostic MCP server for Crocotile 3D.** Give your agent a brief and a triangle budget. It can paint a pixel atlas, build a scene, preview the motion and export an animated GLB. You get an editable Crocotile project to keep working on.
 
-| [Windmill Isle](examples/Windmill-Isle.crocotile) | [Moonrise](examples/Moonrise.crocotile) |
-| :---: | :---: |
-| ![Mill with rotating canvas sails and animated water](examples/Breeze.gif) | ![Teal and gold music box revealing a crescent moon](examples/Moonrise.gif) |
-| 1,055 tiles · 4-second loop | 64 tiles · 2-second loop |
+| [Windmill Isle](examples/Windmill-Isle.crocotile) | [Moonrise](examples/Moonrise.crocotile) | [Hearthlight](examples/Hearthlight.crocotile) |
+| :---: | :---: | :---: |
+| <img src="examples/Breeze.gif" width="256" alt="Canvas sails turning above a wooded island with rippling water"> | <img src="examples/Moonrise.gif" width="256" alt="A teal and gold music box opening to reveal a crescent moon"> | <img src="examples/Hearthlight.gif" width="256" alt="An orbit around a Christmas tree, toy train and gifts beside a glowing fireplace"> |
+| 1,055 tiles · 4 seconds | 64 tiles · 2 seconds | 21,965 tiles · 16 seconds |
 
 **15 MCP tools · 21 editing operations · local stdio · Python 3.11+** · [Release notes](CHANGELOG.md)
 
-*Windmill Isle* uses 1,055 placed tiles, one 128 × 32 atlas, three reusable objects and a four-second Theatre act. Four sails inherit their rotation from a single hub. The water uses a separate four-cell UV loop. The [recipe](crocotile_mcp/windmill.py) uses the same operations available to your agent.
+## Try the scenes
 
-This is an independent, file-based integration. It reads and writes native JSON scenes and static prefabs using the structures found in Crocotile’s bundled examples. Keep a master scene in the editor and import a generated revision with **File → Import Scene**, or use **File → Load Scene** for a standalone project after saving your work. See [Crocotile’s manual](https://crocotile3d.com/howto.html) for import options. The server cannot see an unsaved viewport, drive editor menus or replace the editor's own export pipeline.
+Download the repository and open a project from [examples](examples/) in Crocotile 3D. Save your current work first. Choose **Edit → Window → Animation → Theatre**, select the act and press **Play**. You can explore all three without an AI account.
 
-## Try the examples first
+- **Windmill Isle** · Play **Breeze** to see four sails turn around one hub as the water ripples independently. The [island recipe](crocotile_mcp/windmill.py) uses the same operations available to your agent.
+- **Moonrise** · Play **Moonrise** to lift the lid of a 64-tile music box. Inspect the hinge to see how a single pivot moves the entire lid.
+- **Hearthlight** · Play **Christmas Eve** to turn the star above the tree. The fire uses an animated texture. A separate renderer added the camera orbit, snowfall and lighting in the GIF.
 
-Download the repository, save your current editor work, and open either project from `examples/` in Crocotile 3D. To see the sails move, choose **Edit → Window → Animation → Theatre**, select **Breeze** and press Play. For the music box, select **Moonrise**. You can explore these files without setting up a model provider.
+To remix a scene, copy its `.crocotile` file into your agent’s workspace. Ask it to repaint the sails, hide a new treasure inside the music box or leave a present under the tree. Give the revision a fresh filename.
 
 ## Run locally
 
@@ -27,7 +29,7 @@ Use Python 3.11 or newer and a dedicated local directory on a filesystem with ha
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
 New-Item -ItemType Directory -Force studio
-.\.venv\Scripts\crocotile-mcp.exe --workspace studio --print-config json
+.\.venv\Scripts\crocbrain.exe --workspace studio --print-config json
 ```
 
 **macOS and Linux**
@@ -36,7 +38,7 @@ New-Item -ItemType Directory -Force studio
 python3 -m venv .venv
 .venv/bin/python -m pip install .
 mkdir -p studio
-.venv/bin/crocotile-mcp --workspace studio --print-config json
+.venv/bin/crocbrain --workspace studio --print-config json
 ```
 
 Merge the printed server entry into your client's configuration and reload its MCP connection. Choose the format matching your host. Printing a snippet changes no settings. Add `--read-only` when generating it for a review-only agent. Reinstall after changing the source, or use an editable installation for development.
@@ -47,7 +49,7 @@ Merge the printed server entry into your client's configuration and reload its M
 | `toml` | [Codex](https://developers.openai.com/codex/mcp/) under `[mcp_servers.crocotile]` |
 | `vscode` | [VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers) in the `servers` map of mcp.json |
 
-Other hosts can launch the installed `crocotile-mcp` executable with `--workspace` and an absolute folder path. Any model provider behind a client supporting [local MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) can use the same tools. Remote-only clients need a local host that supports stdio. The server has no HTTP mode.
+Both `crocbrain` and `crocotile-mcp` launch the same server. Existing client configurations still work. Other hosts can launch either command with `--workspace` and an absolute folder path. Any model provider behind a client supporting [local MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) can use the same tools. Remote-only clients need a local host that supports stdio. The server has no HTTP mode.
 
 **Check the connection** by asking your agent to call `workspace_list`, then `operation_help`. An empty folder is fine. For a local check without an agent, run `scripts/check_install.py` with the installed virtual environment's Python and `-I`. This starts a separate MCP session, generates the island in a temporary folder and verifies an animated GLB export.
 
@@ -59,20 +61,20 @@ Try this prompt in your client.
 
 > Build a moonlit canal gate in 1,200 triangles. Paint 16-pixel stone, wood and water tiles. Make the gate a separate hinged object with a two-second opening action. Show me closed and half-open poses, then deliver the native project, a transparent eight-frame strip and an animated GLB. Keep every revision.
 
-To make the sample without an agent, run these commands from the checkout. Each invocation reads one UTF-8 JSON object on stdin. Choose fresh names if you run it again.
+To build Windmill Isle without an agent, run these commands from the checkout. Each invocation reads one UTF-8 JSON object on stdin. Choose fresh names if you run it again.
 
 **Windows PowerShell**
 
 ```powershell
-'{"output":"isle.crocotile"}' | .\.venv\Scripts\crocotile-mcp.exe --workspace studio --call scene_example
-'{"source":"isle.crocotile","act":"Breeze","output":"isle.glb"}' | .\.venv\Scripts\crocotile-mcp.exe --workspace studio --call asset_export
+'{"output":"isle.crocotile"}' | .\.venv\Scripts\crocbrain.exe --workspace studio --call scene_example
+'{"source":"isle.crocotile","act":"Breeze","output":"isle.glb"}' | .\.venv\Scripts\crocbrain.exe --workspace studio --call asset_export
 ```
 
 **macOS and Linux**
 
 ```sh
-echo '{"output":"isle.crocotile"}' | .venv/bin/crocotile-mcp --workspace studio --call scene_example
-echo '{"source":"isle.crocotile","act":"Breeze","output":"isle.glb"}' | .venv/bin/crocotile-mcp --workspace studio --call asset_export
+echo '{"output":"isle.crocotile"}' | .venv/bin/crocbrain --workspace studio --call scene_example
+echo '{"source":"isle.crocotile","act":"Breeze","output":"isle.glb"}' | .venv/bin/crocbrain --workspace studio --call asset_export
 ```
 
 The CLI emits JSON for data tools and raw PNG bytes for image tools. Use `render_export` when you want a file.
@@ -100,6 +102,8 @@ Every editing operation runs inside an ordered batch. Request `operation_help` w
 | keyframes, theatre, camera | Key local XYZ transforms, schedule actions, frame the editor view |
 
 ## Compatibility and limits
+
+Crocbrain is an independent, file-based integration. It reads and writes native JSON scenes and static prefabs using the structures found in Crocotile’s bundled examples. Keep a master scene in the editor and import a generated revision with **File → Import Scene**, or use **File → Load Scene** for a standalone project after saving your work. See [Crocotile’s manual](https://crocotile3d.com/howto.html) for import options. The server cannot see an unsaved viewport, drive editor menus or replace the editor's own export pipeline.
 
 - The native adapter targets embedded PNG tilesets and triangular or quadrilateral tiles. It preserves unfamiliar fields when editing. It does not implement every generation of the private file format. Verify a copy in your target Crocotile version before production use. No application assets ship here.
 - Previews are orthographic software renders with nearest texels, a depth buffer, binary alpha and optional studio shading. They approximate local XYZ transforms and simple UV cycles. They omit editor effects, billboarding, skin deformation, UV flips on imported animations, audio, camera cuts, complex blending and custom easing. Overlapping segments use the last active value per channel.
