@@ -1,0 +1,5 @@
+include LICENSE SECURITY.md CHANGELOG.md
+include scripts/check_install.py
+recursive-include skills *.md *.yaml LICENSE
+recursive-include examples *.gif *.crocotile *.md
+recursive-include tests *.py

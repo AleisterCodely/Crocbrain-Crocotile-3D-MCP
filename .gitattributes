@@ -1,0 +1,11 @@
+* text=auto
+*.py text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.crocotile -text
+*.c3dp -text
+*.gif binary
+*.png binary
+*.glb binary
