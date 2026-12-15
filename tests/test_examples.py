@@ -15,12 +15,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize(
-    "source, act, tiles, seconds",
-    [("Windmill-Isle.crocotile", "Breeze", 1055, 4), ("Moonrise.crocotile", "Moonrise", 64, 2)],
+    "source, act, preview, tiles, seconds",
+    [
+        ("Windmill-Isle.crocotile", "Breeze", "Breeze.gif", 1055, 4),
+        ("Moonrise.crocotile", "Moonrise", "Moonrise.gif", 64, 2),
+        ("Hearthlight.crocotile", "Christmas Eve", "Hearthlight.gif", 21965, 16),
+    ],
 )
-def test_shared_projects(source, act, tiles, seconds):
+def test_shared_projects(source, act, preview, tiles, seconds):
     w = Workspace(ROOT / "examples", read_only=True)
-    report = dispatch(w, "scene_check", {"source": source})
+    report = dispatch(w, "scene_check", {"source": source, "triangle_budget": 2 * tiles})
+    assert report["placed_triangles"] == 2 * tiles
     assert not report["warnings"]
     assert report["placed_tiles"] == tiles
     assert report["acts"] == [act]
@@ -28,15 +33,34 @@ def test_shared_projects(source, act, tiles, seconds):
     assert doc["acts"][0]["duration"] == seconds
     assert all(not atlas["imgFile"]["path"] for atlas in doc["model"])
 
+    with Image.open(w.root / preview) as gif:
+        assert gif.is_animated and gif.info["loop"] == 0
+        assert gif.width == gif.height
+        assert sum(f.info["duration"] for f in ImageSequence.Iterator(gif)) == seconds * 1000
+
+
+@pytest.mark.parametrize(
+    "source, act", [("Windmill-Isle.crocotile", "Breeze"), ("Moonrise.crocotile", "Moonrise")]
+)
+def test_visible_motion(source, act):
+    w = Workspace(ROOT / "examples", read_only=True)
+
     def pose(time):
         args = dict(source=source, act=act, size=160, time=time)
         return dispatch(w, "scene_preview", args).tobytes()
 
     # At half a second the lid is mid-lift and the rotor has turned 45 degrees.
     assert pose(0) != pose(0.5)
-    with Image.open(w.root / f"{act}.gif") as gif:
-        assert gif.is_animated and gif.info["loop"] == 0
-        assert sum(f.info["duration"] for f in ImageSequence.Iterator(gif)) == seconds * 1000
+
+
+def test_cabin_motion():
+    # The automatic preview frames the exterior. Inspect the interior animation directly.
+    w = Workspace(ROOT / "examples", read_only=True)
+    args = dict(source="Hearthlight.crocotile", act="Christmas Eve", actor="Wish")
+    start = dispatch(w, "animation_inspect", args)
+    later = dispatch(w, "animation_inspect", dict(args, time=4))
+    assert later["pose"]["rotation"][1] - start["pose"]["rotation"][1] == pytest.approx(90)
+    assert start["cycles"] == [dict(name="Crackle", frames=8, atlas=0)]
 
 
 def test_project_and_skill_license():

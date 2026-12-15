@@ -24,6 +24,7 @@ def test_real_client(tmp_path, readonly):
             async with ClientSession(*pipes) as session:
                 hello = await session.initialize()
                 assert hello.serverInfo.name == "crocotile-3d"
+                assert "Crocbrain" in hello.instructions
                 listed = (await session.list_tools()).tools
                 names = {t.name for t in listed}
                 assert {"operation_help", "studio_guide", "scene_preview"} <= names

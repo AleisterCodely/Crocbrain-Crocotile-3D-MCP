@@ -1,4 +1,14 @@
-# Release checks
+# Crocbrain release checks
+
+## Gallery
+
+| Project | Theatre act | What to check |
+| --- | --- | --- |
+| [Windmill Isle](Windmill-Isle.crocotile) | Breeze · 4 s | The sails share a hub and the water has its own UV cycle. |
+| [Moonrise](Moonrise.crocotile) | Moonrise · 2 s | The lid starts closed, lifts halfway by 0.5 s and returns to rest at 2 s. |
+| [Hearthlight](Hearthlight.crocotile) | Christmas Eve · 16 s | The star turns 90° every four seconds and the fireplace uses the eight-frame Crackle cycle. |
+
+For Hearthlight, use the saved interior camera in Crocotile. The MCP preview frames the whole cabin from outside. To sample the star with `animation_inspect`, use actor `Wish` and act `Christmas Eve`. The project contains 43,930 placed triangles, above the default 20,000-triangle advisory budget. The gallery GIF uses a separate renderer for the orbit, lights and snow.
 
 ## Observed on Windows, 2026-12-15
 

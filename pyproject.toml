@@ -5,16 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crocotile-mcp"
 dynamic = ["version"]
-description = "A local MCP studio for native Crocotile 3D scenes and animated game assets"
+description = "Crocbrain builds editable Crocotile 3D scenes and animated game assets through local MCP clients"
 readme = "README.md"
 license = "0BSD"
 license-files = ["LICENSE"]
 authors = [{name = "Crocotile MCP contributors"}]
-keywords = ["crocotile", "mcp", "pixel-art", "glTF", "game-development"]
+keywords = ["crocbrain", "crocotile", "mcp", "pixel-art", "glTF", "game-development"]
 requires-python = ">=3.11"
 dependencies = ["mcp>=1.30,<2", "anyio>=4.5,<5", "pydantic>=2.12,<3", "numpy>=2.1,<3", "Pillow>=12.2,<14"]
 
+[project.urls]
+Repository = "https://github.com/AleisterCodely/Crocbrain-Crocotile-3D-MCP"
+
 [project.scripts]
+crocbrain = "crocotile_mcp.__main__:main"
 crocotile-mcp = "crocotile_mcp.__main__:main"
 
 [project.optional-dependencies]

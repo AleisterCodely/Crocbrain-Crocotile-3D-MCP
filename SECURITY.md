@@ -1,4 +1,4 @@
-# Security model
+# Crocbrain security model
 
 The host launches one local stdio process per connection. Use a dedicated folder owned by the current user. Grant only the project files the agent needs. Review the client command and the dependencies before running them. A host can send tool inputs and results to its model provider, including filenames, scene details and preview images. See the [MCP security guidance](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices).
 

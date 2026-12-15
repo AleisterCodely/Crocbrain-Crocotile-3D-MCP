@@ -2,8 +2,9 @@
 
 ## 0.1.2 · 2026-12-15
 
+- Named the project **Crocbrain**. The new `crocbrain` command runs the same server as `crocotile-mcp`. Existing package names, client settings and skill IDs still work.
+- Added [Hearthlight](examples/Hearthlight.crocotile), an editable winter cabin, alongside [Windmill Isle](examples/Windmill-Isle.crocotile) and [Moonrise](examples/Moonrise.crocotile). All three have animated previews and Theatre playback instructions.
 - Switched the original code, documentation, agent skill, example projects and artwork to [0BSD](LICENSE). Reuse requires no attribution or notice retention.
-- Updated the package and skill metadata. No runtime behavior changed.
 
 ## 0.1.1 · 2026-12-15
 

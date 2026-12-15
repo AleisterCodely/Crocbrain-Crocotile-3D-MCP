@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from crocotile_mcp import __version__
 from crocotile_mcp.native import validate
 from crocotile_mcp.server import dispatch
 from crocotile_mcp.tools import guide
@@ -130,6 +131,7 @@ def test_example_animation_and_glb(call, tmp_path):
     magic, version, size, json_size, tag = struct.unpack_from("<4sIII4s", glb)
     assert (magic, version, size, tag) == (b"glTF", 2, len(glb), b"JSON")
     data = json.loads(glb[20 : 20 + json_size])
+    assert data["asset"]["generator"] == f"Crocbrain {__version__}"
     assert len(data["meshes"]) == 4
     assert len(data["nodes"]) == 11
     assert len(data["animations"][0]["channels"]) == 3
